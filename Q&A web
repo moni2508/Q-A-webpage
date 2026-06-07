@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Q&A</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+background:#f4f4f4;
+padding:20px;
+}
+
+.container{
+max-width:800px;
+margin:auto;
+}
+
+.card{
+background:white;
+padding:15px;
+margin-top:15px;
+border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+input,textarea{
+width:100%;
+padding:12px;
+margin-top:10px;
+}
+
+button{
+padding:12px;
+background:#6c63ff;
+color:white;
+border:none;
+margin-top:10px;
+cursor:pointer;
+}
+
+.answer{
+background:#eef6ff;
+padding:10px;
+margin-top:10px;
+border-left:4px solid #2196f3;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Live Q&A</h1>
+
+<input id="name" placeholder="Your Name">
+
+<textarea id="question"
+placeholder="Ask your question"></textarea>
+
+<button onclick="submitQuestion()">
+Submit Question
+</button>
+
+<div id="questions"></div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+addDoc,
+query,
+orderBy,
+onSnapshot
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+
+apiKey: "YOUR_API_KEY",
+authDomain: "YOUR_PROJECT.firebaseapp.com",
+projectId: "YOUR_PROJECT_ID",
+storageBucket: "YOUR_PROJECT.appspot.com",
+messagingSenderId: "XXXX",
+appId: "XXXX"
+
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.submitQuestion = async () => {
+
+const name =
+document.getElementById("name").value;
+
+const question =
+document.getElementById("question").value;
+
+if(!name || !question){
+alert("Fill all fields");
+return;
+}
+
+await addDoc(collection(db,"questions"),{
+name,
+question,
+answer:"",
+createdAt:Date.now()
+});
+
+document.getElementById("name").value="";
+document.getElementById("question").value="";
+};
+
+const q = query(
+collection(db,"questions"),
+orderBy("createdAt","desc")
+);
+
+onSnapshot(q,(snapshot)=>{
+
+let html="";
+
+snapshot.forEach((doc)=>{
+
+const data=doc.data();
+
+html += `
+<div class="card">
+<h3>${data.name}</h3>
+<p>${data.question}</p>
+
+${data.answer ?
+`<div class="answer">
+<strong>Answer:</strong><br>
+${data.answer}
+</div>`
+: ""}
+
+</div>
+`;
+
+});
+
+document.getElementById("questions")
+.innerHTML = html;
+
+});
+
+</script>
+
+</body>
+</html>
